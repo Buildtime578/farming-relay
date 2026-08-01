@@ -1,0 +1,15 @@
+{
+  "name": "stardew-mountin-relay",
+  "version": "1.0.0",
+  "description": "Room-based WebSocket relay so players can host/join without port forwarding.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
