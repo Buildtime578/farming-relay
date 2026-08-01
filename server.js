@@ -9,9 +9,11 @@
 //   Control messages: JSON text frames, see below.
 //   Data messages: binary frames shaped as:
 //     [0]     u8   message type = 1 (DATA)
-//     [1..4]  u32  sender peer id (big-endian) -- filled in by the relay
-//     [5..8]  u32  target peer id (big-endian) -- 0 means "broadcast to room"
+//     [1..4]  u32  sender peer id (little-endian) -- filled in by the relay
+//     [5..8]  u32  target peer id (little-endian) -- 0 means "broadcast to room"
 //     [9..]   payload bytes (opaque to the relay)
+//
+//   Little-endian to match Godot's PackedByteArray.encode_u32/decode_u32.
 //
 // Control messages (JSON, one object per frame):
 //   -> {"type":"host"}
@@ -131,10 +133,12 @@ function handleData(socket, buf) {
 	if (buf.length < 9) return;
 
 	// Overwrite the sender field with the true peer id so clients can't spoof it.
+	// Godot's PackedByteArray.encode_u32/decode_u32 are little-endian, so we
+	// must match that here rather than using network byte order.
 	const out = Buffer.from(buf);
 	out.writeUInt8(1, 0);
-	out.writeUInt32BE(socket.peerId, 1);
-	const targetId = out.readUInt32BE(5);
+	out.writeUInt32LE(socket.peerId, 1);
+	const targetId = out.readUInt32LE(5);
 
 	if (targetId === 0) {
 		for (const [id, sock] of room.peers) {
